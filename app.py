@@ -86,6 +86,12 @@ area_share = float((result["nuc_mask"] > 0).sum()) / max(float((result["fg"] > 0
 m5.metric("Nucleus-area share", f"{area_share:.3f}",
           help="Purple nucleus area divided by the area of all cells. It does not depend on separating touching cells.")
 
+st.caption("**Nucleus-area share** = purple nucleus area divided by the area of all cells. A high value means white-cell "
+           "nuclei fill a large part of the cell area: many or large white cells in the picture. Healthy smears have few "
+           "white cells, so the share is small (about 0.01 in the ALL-IDB1 healthy images). Leukaemia smears are crowded "
+           "with large immature white cells, so it is much higher (about 0.12). It measures how much white-cell material "
+           "there is. It does not say what kind of cells they are, or whether the person is ill.")
+
 lo, hi = params["ratio_range"]
 if large:
     st.info("The typical-range flag is only for BCCD-style pictures (640x480), so it is not shown here. "
