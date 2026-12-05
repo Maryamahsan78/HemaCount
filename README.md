@@ -10,3 +10,5 @@ Run locally: `pip install -r requirements.txt` then `python -m streamlit run app
 
 The settings are tuned on 640x480 BCCD images. Larger pictures are shrunk to 1800 px wide and are less reliable.
 Sample images in `samples/` are from the BCCD dataset; check its licence before reuse.
+
+Sample images are from the BCCD dataset (github.com/Shenggan/BCCD_Dataset), MIT licence.
