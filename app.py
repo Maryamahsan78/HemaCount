@@ -31,6 +31,10 @@ with st.sidebar:
     st.header("Input")
     up = st.file_uploader("Blood smear image", type=["jpg", "jpeg", "png", "bmp", "tif", "tiff"])
     sample = st.selectbox("...or use a sample", ["(none)"] + [os.path.basename(s) for s in samples])
+    st.caption("**Automatic resizing:** the settings are calibrated for 640x480 pictures. Smaller pictures are resized "
+               "to 640x480 (the shape may change if the picture is not 4:3). Pictures 1000 px wide or more are "
+               "treated as large microscope pictures and shrunk to 1800 px wide. Pictures with a very different "
+               "cell size or stain may still give unreliable counts.")
     st.header("Options")
     use_clahe = st.toggle("Apply CLAHE contrast enhancement", value=True)
     show_steps = st.toggle("Show pipeline steps", value=True)
@@ -76,6 +80,11 @@ left.image(img[:, :, ::-1], use_container_width=True)
 right.subheader("Detected cells")
 right.image(hc.annotate(img, result)[:, :, ::-1], use_container_width=True)
 right.caption("green = red blood cell, red = white blood cell, blue = platelet")
+
+if c["RBC"] < 5:
+    st.error("Very few cells were found. This picture probably has a different magnification, cell size or stain "
+             "than the BCCD pictures the settings were tuned on (cells about 70 px wide, pink-red cells and purple "
+             "white-cell nuclei), so the numbers below are not reliable. Try a closer view of a thinner area of the smear.")
 
 m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("Red blood cells", c["RBC"])
