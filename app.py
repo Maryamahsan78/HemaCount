@@ -36,6 +36,10 @@ with st.sidebar:
                "treated as large microscope pictures and shrunk to 1800 px wide. Pictures with a very different "
                "cell size or stain may still give unreliable counts.")
     st.header("Options")
+    size_mode = st.radio("Image size", ["Automatic", "Custom width"],
+                         help="Automatic picks a size from the picture's width. With a custom width you choose it yourself, "
+                              "for example to make the cells about 70 px wide, as in the BCCD pictures.")
+    custom_w = st.slider("Width in pixels", 300, 3000, 640, 50) if size_mode == "Custom width" else None
     use_clahe = st.toggle("Apply CLAHE contrast enhancement", value=True)
     show_steps = st.toggle("Show pipeline steps", value=True)
     st.caption("Tip: switch CLAHE off to see how it changes the red-cell result.")
@@ -57,17 +61,26 @@ if img is None:
 # Big microscope pictures (e.g. ALL-IDB, about 2600x1900) are shrunk to 1800 px wide instead,
 # which brings their red cells to roughly the BCCD size (at 640 px they come out as 0 cells).
 h0, w0 = img.shape[:2]
-large = w0 >= 1000
-if large:
-    if w0 > 1800:
-        s = 1800 / w0
-        img = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    st.warning(f"The image is {w0}x{h0}, so it is treated as a large microscope picture and shrunk to 1800 px wide. "
-               "The settings were tuned on 640x480 BCCD pictures, so counts on other images are less reliable "
-               "(red cells are usually undercounted).")
-elif (w0, h0) != (640, 480):
-    st.warning(f"The image is {w0}x{h0}. It was resized to 640x480 because the settings are calibrated for that size.")
-    img = cv2.resize(img, (640, 480), interpolation=cv2.INTER_AREA)
+if custom_w is not None:
+    # the user chose the width; the height follows so the shape is kept
+    interp = cv2.INTER_AREA if custom_w < w0 else cv2.INTER_CUBIC
+    img = cv2.resize(img, (custom_w, max(int(round(h0 * custom_w / w0)), 1)), interpolation=interp)
+    large = custom_w != 640          # the BCCD typical-range flag only applies to BCCD-sized pictures
+    st.info(f"The image ({w0}x{h0}) was resized to {custom_w} px wide, as chosen in the sidebar. "
+            "The settings were tuned on BCCD pictures where a red cell is about 70 px wide, so choose a width that "
+            "brings the red cells in your picture to about that size.")
+else:
+    large = w0 >= 1000
+    if large:
+        if w0 > 1800:
+            s = 1800 / w0
+            img = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+        st.warning(f"The image is {w0}x{h0}, so it is treated as a large microscope picture and shrunk to 1800 px wide. "
+                   "The settings were tuned on 640x480 BCCD pictures, so counts on other images are less reliable "
+                   "(red cells are usually undercounted).")
+    elif (w0, h0) != (640, 480):
+        st.warning(f"The image is {w0}x{h0}. It was resized to 640x480 because the settings are calibrated for that size.")
+        img = cv2.resize(img, (640, 480), interpolation=cv2.INTER_AREA)
 
 params = dict(hc.PARAMS, use_clahe=use_clahe)
 result = hc.analyze(img, params)
