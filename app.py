@@ -94,9 +94,12 @@ st.caption("**Nucleus-area share** = purple nucleus area divided by the area of 
 
 lo, hi = params["ratio_range"]
 if large:
-    st.info("The typical-range flag is only for BCCD-style pictures (640x480), so it is not shown here. "
-            "On the labelled ALL-IDB1 set, leukaemia images had a much higher nucleus-area share than healthy ones "
-            "(medians 0.124 and 0.006). That shows the measure works on that dataset. It is not a diagnosis.")
+    st.info(f"The typical-range flag is only for BCCD-style pictures (640x480), so it is not shown here.\n\n"
+            f"**This image: nucleus-area share {area_share:.3f}.** For comparison, on the labelled ALL-IDB1 set the "
+            "median was 0.006 for healthy images and 0.124 for images labelled as containing leukaemia cells. "
+            "A value near the first suggests few white cells in the picture; a value near the second suggests many. "
+            "This only measures how much white-cell material is in the picture. It is not a diagnosis, and "
+            "pictures from other microscopes or stains can give different values.")
 else:
     if lo <= result["ratio"] <= hi:
         st.success(result["status"])
